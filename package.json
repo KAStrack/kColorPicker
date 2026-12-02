@@ -1,0 +1,27 @@
+{
+  "name": "kcolorpicker",
+  "version": "0.0.6",
+  "description": "An accessible, zero-dependency color picker with palettes, recent colors, OKLCH, and WCAG contrast restrictions.",
+  "private": true,
+  "license": "MIT",
+  "author": "KAStrack",
+  "homepage": "https://kastrack.github.io/kColorPicker/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KAStrack/kColorPicker.git"
+  },
+  "bugs": {
+    "url": "https://github.com/KAStrack/kColorPicker/issues"
+  },
+  "scripts": {
+    "build": "node build.js",
+    "test": "node tests/run.js"
+  },
+  "devDependencies": {
+    "acorn": "8.16.0",
+    "axe-core": "4.14.1",
+    "clean-css-cli": "5.6.3",
+    "playwright": "1.64.1",
+    "terser": "5.46.2"
+  }
+}

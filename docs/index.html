@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>kColorPicker — Demo</title>
+  <meta name="description" content="kColorPicker: an accessible, zero-dependency JavaScript color picker with palettes, recent colors, generated scales and contrast restrictions.">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="lib/kColorPicker.min.css">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="examples.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true"></span><span><span class="logo-k">k</span><span class="logo-cp">C</span>olor<span class="logo-cp">P</span>icker</span><span class="logo-version">v0.0.6</span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="index.html" aria-current="page">Demo</a></li>
+          <li><a href="docs.html">Documentation</a></li>
+        </ul>
+      </nav>
+      <div class="theme-switch" role="group" aria-labelledby="theme-label">
+        <span id="theme-label" class="theme-switch-label">Theme</span>
+        <span class="theme-switch-buttons">
+          <button type="button" data-theme-set="light" aria-pressed="false">Light</button>
+          <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+          <button type="button" data-theme-set="auto" aria-pressed="false">Auto</button>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <div class="hero">
+      <h1>A color picker that gets you to exactly your color</h1>
+      <p>Type any format, pick from a palette or your recent colors, drag across the full color space, fine-tune by channel, and let the page enforce contrast or brand rules. Works with a keyboard, a screen reader, touch or a mouse.</p>
+    </div>
+
+    <nav class="toc" aria-label="Demos on this page">
+      <h2 class="toc-title">Demos</h2>
+      <ul>
+        <li><a href="#demo-basic">Basic text input</a></li>
+        <li><a href="#demo-native">Native color input</a></li>
+        <li><a href="#demo-inline">Inline</a></li>
+        <li><a href="#demo-formats">Output formats</a></li>
+        <li><a href="#demo-alpha">Opacity</a></li>
+        <li><a href="#demo-empty">Optional color</a></li>
+        <li><a href="#demo-oklch">OKLCH color area</a></li>
+        <li><a href="#demo-palettes">Palette templates</a></li>
+        <li><a href="#demo-brand">Named and generated palettes</a></li>
+        <li><a href="#demo-warn">Contrast warnings</a></li>
+        <li><a href="#demo-both">Enforced contrast on light and dark</a></li>
+        <li><a href="#demo-paletteonly">Palette only</a></li>
+        <li><a href="#demo-ranges">Hue and lightness ranges</a></li>
+        <li><a href="#demo-validate">Custom rule</a></li>
+        <li><a href="#demo-events">Events</a></li>
+        <li><a href="#demo-api">Methods</a></li>
+        <li><a href="#demo-theming">Theming</a></li>
+      </ul>
+    </nav>
+
+    <section class="demo" id="demo-basic" aria-labelledby="demo-basic-h">
+      <h2 id="demo-basic-h">Basic text input</h2>
+      <p>Attach to any text input. The swatch button opens the picker; the input still accepts typing directly, including color names like <code>tomato</code>.</p>
+      <div class="demo-stage" data-demo="basic">
+        <label for="basic-color">Brand color</label>
+        <input id="basic-color" class="field-input" type="text" value="#3366cc">
+      </div>
+    </section>
+
+    <section class="demo" id="demo-native" aria-labelledby="demo-native-h">
+      <h2 id="demo-native-h">Native color input</h2>
+      <p>An <code>&lt;input type="color"&gt;</code> is replaced by the kColorPicker button and keeps working in forms. This one starts with the Open Color palette.</p>
+      <div class="demo-stage" data-demo="native">
+        <label for="native-color">Accent</label>
+        <input id="native-color" type="color" value="#e03131">
+      </div>
+    </section>
+
+    <section class="demo" id="demo-inline" aria-labelledby="demo-inline-h">
+      <h2 id="demo-inline-h">Inline</h2>
+      <p>Attach to a container instead of an input to render the picker in the page.</p>
+      <div class="demo-stage" data-demo="inline">
+        <div id="inline-picker"></div>
+        <p class="demo-output">Selected: <output id="inline-out">#0f766e</output></p>
+      </div>
+    </section>
+
+    <section class="demo" id="demo-formats" aria-labelledby="demo-formats-h">
+      <h2 id="demo-formats-h">Output formats</h2>
+      <p>Input can be in any format; <code>format</code> controls what is written back.</p>
+      <div class="demo-stage" data-demo="formats">
+        <div class="demo-row">
+          <label for="fmt-rgb">RGB</label>
+          <input id="fmt-rgb" class="field-input field-wide" type="text" value="rgb(37, 99, 235)">
+        </div>
+        <div class="demo-row">
+          <label for="fmt-hsl">HSL</label>
+          <input id="fmt-hsl" class="field-input field-wide" type="text" value="hsl(160, 84%, 39%)">
+        </div>
+        <div class="demo-row">
+          <label for="fmt-oklch">OKLCH</label>
+          <input id="fmt-oklch" class="field-input field-wide" type="text" value="oklch(62% 0.21 25)">
+        </div>
+      </div>
+    </section>
+
+    <section class="demo" id="demo-alpha" aria-labelledby="demo-alpha-h">
+      <h2 id="demo-alpha-h">Opacity</h2>
+      <p>Opacity is on by default: there is an opacity strip and slider, and output becomes 8-digit hex or <code>rgba()</code> once opacity drops below 100%. <code>alpha: false</code> turns it off. Native color inputs can't store opacity, so it is off for them unless you ask for it.</p>
+      <div class="demo-stage" data-demo="alpha">
+        <div class="demo-row">
+          <label for="alpha-color">Overlay</label>
+          <input id="alpha-color" class="field-input field-wide" type="text" value="rgba(15, 23, 42, 0.6)">
+        </div>
+        <div class="demo-row">
+          <label for="solid-color">Solid only</label>
+          <input id="solid-color" class="field-input" type="text" value="#0f172a">
+        </div>
+      </div>
+    </section>
+
+    <section class="demo" id="demo-empty" aria-labelledby="demo-empty-h">
+      <h2 id="demo-empty-h">Optional color</h2>
+      <p>With <code>allowEmpty: true</code> the field may be left empty. The swatch button shows a slash for "no color", the picker gains a <strong>Clear color</strong> button, and emptying the input or the value box clears it too.</p>
+      <div class="demo-stage" data-demo="empty">
+        <label for="empty-color">Highlight (optional)</label>
+        <input id="empty-color" class="field-input" type="text" value="">
+        <p class="demo-output">Value: <output id="empty-out">(none)</output></p>
+      </div>
+    </section>
+
+    <section class="demo" id="demo-oklch" aria-labelledby="demo-oklch-h">
+      <h2 id="demo-oklch-h">OKLCH color area</h2>
+      <p><code>space: 'oklch'</code> lays the area out by perceptual lightness (up and down) and chroma (left and right), so equal moves look like equal changes. The plain area to the right is outside what screens can show.</p>
+      <div class="demo-stage" data-demo="oklch">
+        <label for="oklch-color">Perceptual</label>
+        <input id="oklch-color" class="field-input field-wide" type="text" value="oklch(62% 0.17 145)">
+      </div>
+    </section>
+
+    <section class="demo" id="demo-palettes" aria-labelledby="demo-palettes-h">
+      <h2 id="demo-palettes-h">Palette templates</h2>
+      <p>Load <code>kColorPicker.palettes.min.js</code> for Tailwind, Material, Open Color and pastel templates. <code>default</code>, <code>grayscale</code> and <code>cssNamed</code> are always available. This demo switches with <code>setPalette()</code>.</p>
+      <div class="demo-stage" data-demo="palettes">
+        <div class="demo-row">
+          <label for="pal-select">Template</label>
+          <select id="pal-select" class="field-select">
+            <option value="default">default</option>
+            <option value="tailwind" selected>tailwind</option>
+            <option value="material">material</option>
+            <option value="openColor">openColor</option>
+            <option value="pastel">pastel</option>
+            <option value="grayscale">grayscale</option>
+            <option value="cssNamed">cssNamed</option>
+          </select>
+        </div>
+        <div id="pal-picker"></div>
+      </div>
+    </section>
+
+    <section class="demo" id="demo-brand" aria-labelledby="demo-brand-h">
+      <h2 id="demo-brand-h">Named and generated palettes</h2>
+      <p>Mix your own named colors, a scale generated from a base color, and a template. Named colors can be typed: try <kbd>brand flame</kbd> in the value box. In the picker, <strong>Generate scale</strong> builds a scale from whatever color you have picked.</p>
+      <div class="demo-stage" data-demo="brand">
+        <label for="brand-color">Heading color</label>
+        <input id="brand-color" class="field-input" type="text" value="#0b3d91">
+      </div>
+    </section>
+
+    <section class="demo" id="demo-warn" aria-labelledby="demo-warn-h">
+      <h2 id="demo-warn-h">Contrast warnings</h2>
+      <p>By default, rules only warn. Areas that fail are lightly hatched, contrast is shown against each color, and <strong>Use nearest allowed</strong> fixes it in one step.</p>
+      <div class="demo-stage" data-demo="warn">
+        <label for="cw-color">Link color</label>
+        <input id="cw-color" class="field-input" type="text" value="#4f8df5">
+      </div>
+    </section>
+
+    <section class="demo" id="demo-both" aria-labelledby="demo-both-h">
+      <h2 id="demo-both-h">Enforced contrast on light and dark</h2>
+      <p>With <code>enforce: true</code>, blocked areas are heavily hatched, dragging stops at the edge of what is allowed, and typed colors that fail are rejected. This color must reach large-text AA (3:1) against both backgrounds.</p>
+      <div class="demo-stage" data-demo="both">
+        <label for="both-color">Badge text</label>
+        <input id="both-color" class="field-input" type="text" value="#7c7c7c">
+        <div class="sample-pair">
+          <span class="sample sample-light" id="both-light">Large sample</span>
+          <span class="sample sample-dark" id="both-dark">Large sample</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo" id="demo-paletteonly" aria-labelledby="demo-paletteonly-h">
+      <h2 id="demo-paletteonly-h">Palette only</h2>
+      <p>When <code>paletteOnly</code> is enforced, the color area and fine-tune controls are hidden and only palette colors (or values that exactly match one) are accepted.</p>
+      <div class="demo-stage" data-demo="paletteonly">
+        <label for="po-color">Label color</label>
+        <input id="po-color" class="field-input" type="text" value="#228be6">
+      </div>
+    </section>
+
+    <section class="demo" id="demo-ranges" aria-labelledby="demo-ranges-h">
+      <h2 id="demo-ranges-h">Hue and lightness ranges</h2>
+      <p>Only cool colors, neither too dark nor too light (enforced). Low saturation gives a warning only, because that rule sets its own <code>enforce: false</code>.</p>
+      <div class="demo-stage" data-demo="ranges">
+        <label for="range-color">Chart series</label>
+        <input id="range-color" class="field-input" type="text" value="#3b82f6">
+      </div>
+    </section>
+
+    <section class="demo" id="demo-validate" aria-labelledby="demo-validate-h">
+      <h2 id="demo-validate-h">Custom rule</h2>
+      <p>A <code>validate</code> function can reject anything. Return <code>true</code> to allow, or a reason to reject. Here, strong reds are reserved for error messages.</p>
+      <div class="demo-stage" data-demo="validate">
+        <label for="val-color">Status color</label>
+        <input id="val-color" class="field-input" type="text" value="#16a34a">
+      </div>
+    </section>
+
+    <section class="demo" id="demo-events" aria-labelledby="demo-events-h">
+      <h2 id="demo-events-h">Events</h2>
+      <p><code>onInput</code> fires continuously while dragging; <code>onChange</code> fires once a choice is committed. The input also fires native <code>input</code> and <code>change</code> events.</p>
+      <div class="demo-stage" data-demo="events">
+        <label for="ev-color">Watch the events</label>
+        <input id="ev-color" class="field-input" type="text" value="#8b5cf6">
+        <h3 class="log-title" id="ev-log-title">Event log (newest first)</h3>
+        <ol class="event-log" id="ev-log" aria-labelledby="ev-log-title"></ol>
+      </div>
+    </section>
+
+    <section class="demo" id="demo-api" aria-labelledby="demo-api-h">
+      <h2 id="demo-api-h">Methods</h2>
+      <p>Drive the picker from code.</p>
+      <div class="demo-stage" data-demo="api">
+        <label for="api-color">Programmatic</label>
+        <input id="api-color" class="field-input" type="text" value="#0ea5e9">
+        <div class="demo-buttons">
+          <button type="button" class="btn" id="api-set">setValue('#e11d48')</button>
+          <button type="button" class="btn" id="api-get">getValue()</button>
+          <button type="button" class="btn" id="api-open">open()</button>
+          <button type="button" class="btn" id="api-restrict">Toggle restrictions</button>
+          <button type="button" class="btn" id="api-destroy">destroy() / re-create</button>
+        </div>
+        <p class="demo-output">Result: <output id="api-out">nothing yet</output></p>
+      </div>
+    </section>
+
+    <section class="demo" id="demo-theming" aria-labelledby="demo-theming-h">
+      <h2 id="demo-theming-h">Theming</h2>
+      <p>Every color and size is a CSS custom property. <code>className</code> lets one instance have its own look; <code>theme</code> forces light or dark.</p>
+      <div class="demo-stage" data-demo="theming">
+        <div class="demo-row">
+          <label for="theme-a">Rounded, larger swatches</label>
+          <input id="theme-a" class="field-input" type="text" value="#d946ef">
+        </div>
+        <div class="demo-row">
+          <label for="theme-b">Always dark</label>
+          <input id="theme-b" class="field-input" type="text" value="#facc15">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p>kColorPicker v0.0.6 · © 2026 KAStrack · MIT License · <a href="docs.html">Documentation</a> · <a href="https://github.com/KAStrack/kColorPicker">GitHub</a></p>
+    </div>
+  </footer>
+
+  <script src="lib/kColorPicker.min.js"></script>
+  <script src="lib/kColorPicker.palettes.min.js"></script>
+  <script src="examples.js"></script>
+</body>
+</html>

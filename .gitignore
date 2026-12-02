@@ -1,0 +1,15 @@
+# macOS
+.DS_Store
+
+# npm
+node_modules/
+
+# test output
+test-results/
+
+# local working notes for Claude Code (not published)
+CLAUDE.md
+.claude/
+
+# old release archives
+*.zip

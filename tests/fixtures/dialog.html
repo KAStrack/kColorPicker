@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>kColorPicker test: dialog, allowEmpty, touch</title>
+<link rel="stylesheet" href="/kColorPicker.min.css"><link rel="stylesheet" href="/_t/fixtures.css"></head>
+<body>
+<h1>Modal probe</h1>
+<p><button id="openm" type="button">Open settings</button></p>
+<dialog id="m" aria-label="Settings">
+  <p><label for="mc">Accent</label> <input id="mc" type="text" value="#3366cc"></p>
+  <p><button id="mclose" type="button">Close settings</button></p>
+</dialog>
+<form id="f">
+<p><label for="pc">Page field</label> <input id="pc" type="text" value="#aa3300"> <button id="nextb" type="button">Next</button></p>
+<p><label for="oc">Optional</label> <input id="oc" type="text" value=""> <button id="rst" type="reset">Reset</button></p>
+<p><label for="nc">Native</label> <input id="nc" type="color" value="#00aa00"></p>
+</form>
+<div id="inl"></div>
+<div class="tall"></div>
+<p><label for="bc">Bottom field</label> <input id="bc" type="text" value="#225577"></p>
+<div class="tall"></div>
+<script src="/kColorPicker.min.js"></script><script src="/kColorPicker.palettes.min.js"></script>
+</body></html>

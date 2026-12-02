@@ -1,0 +1,175 @@
+/* kColorPicker demo page styles */
+
+.toc {
+  background: var(--page-card);
+  border: 1px solid var(--page-divider);
+  border-radius: 10px;
+  padding: 0.75rem 1rem 0.9rem;
+  margin: 0 0 1.5rem;
+}
+.toc-title {
+  font-size: 0.95rem;
+  margin: 0 0 0.4rem;
+}
+.toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+}
+.toc a { display: inline-block; padding: 0.15rem 0; }
+
+.demo {
+  background: var(--page-card);
+  border: 1px solid var(--page-divider);
+  border-radius: 10px;
+  padding: 1.1rem 1.25rem 1.1rem;
+  margin: 0 0 1.25rem;
+  scroll-margin-top: 1rem;
+}
+.demo h2 {
+  font-size: 1.2rem;
+  margin: 0 0 0.25rem;
+}
+.demo > p {
+  margin: 0 0 0.9rem;
+  color: var(--page-muted);
+  max-width: 50rem;
+}
+
+.demo-stage {
+  padding: 1rem;
+  border: 1px dashed var(--page-border);
+  border-radius: 8px;
+  background: var(--page-bg);
+}
+.demo-stage > label,
+.demo-row > label {
+  display: inline-block;
+  min-width: 7rem;
+  margin-right: 0.5rem;
+  font-weight: 600;
+}
+.demo-row + .demo-row { margin-top: 0.6rem; }
+.demo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0; }
+.field-wide { width: 17rem; }
+.demo-output { margin: 0.75rem 0 0; }
+.demo-output output {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 600;
+}
+.demo-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+.demo-error {
+  color: #9b0f19;
+  background: #fdebed;
+  padding: 0.5rem;
+  border-radius: 6px;
+}
+
+.sample-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+}
+.sample {
+  display: inline-block;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  border: 1px solid var(--page-border);
+}
+.sample-light { background: #ffffff; color: #7c7c7c; }
+.sample-dark { background: #111111; color: #7c7c7c; }
+
+.log-title {
+  font-size: 0.95rem;
+  margin: 0.9rem 0 0.35rem;
+}
+.event-log {
+  margin: 0;
+  padding: 0.5rem 0.75rem 0.5rem 2.25rem;
+  min-height: 3rem;
+  background: var(--page-card);
+  border: 1px solid var(--page-divider);
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+}
+
+/* view source */
+.source-toggle { margin-top: 0.85rem; }
+.source-toggle > summary {
+  display: inline-block;
+  min-height: 2rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--page-accent);
+}
+.source-toggle > summary::before { content: "▸ "; }
+.source-toggle[open] > summary::before { content: "▾ "; }
+.source-toggle > summary::-webkit-details-marker { display: none; }
+.source-toggle > summary:hover { background: var(--page-code-bg); }
+.source-toggle > summary:focus-visible { outline: 3px solid var(--page-focus); outline-offset: 2px; }
+.demo-source { margin-top: 0.5rem; }
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--page-divider);
+}
+.tab {
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  min-height: 2.1rem;
+  padding: 0.25rem 0.8rem;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  color: var(--page-muted);
+  cursor: pointer;
+  margin-bottom: -1px;
+}
+.tab[aria-selected="true"] {
+  color: var(--page-fg);
+  background: var(--page-code-bg);
+  border-color: var(--page-divider);
+  box-shadow: inset 0 3px 0 var(--page-accent);
+}
+.tab:focus-visible { outline: 3px solid var(--page-focus); outline-offset: -3px; }
+.tab-panel { border-radius: 0 0 6px 6px; }
+.tab-panel pre { border-radius: 0 0 6px 6px; }
+.tab-panel:focus-visible { outline: 3px solid var(--page-focus); outline-offset: 2px; }
+
+/* per-instance theme used by the Theming demo (className: 'my-picker') */
+.kcp-themed.my-picker {
+  --kcp-radius: 16px;
+  --kcp-radius-sm: 10px;
+  --kcp-swatch: 30px;
+  --kcp-gap: 6px;
+  --kcp-width: 340px;
+  --kcp-area-height: 190px;
+  --kcp-font: Georgia, "Times New Roman", serif;
+}
+
+@media (max-width: 30rem) {
+  .demo { padding: 0.9rem; }
+  .demo-stage { padding: 0.75rem; }
+  .field-wide { width: 100%; }
+}
+
+@media (forced-colors: active) {
+  .sample { forced-color-adjust: none; }
+  .tab[aria-selected="true"] { outline: 2px solid Highlight; }
+}

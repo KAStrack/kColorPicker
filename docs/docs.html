@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>kColorPicker — Documentation</title>
+  <meta name="description" content="kColorPicker documentation: options, palettes, restrictions, events, methods, theming and accessibility.">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="docs.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true"></span><span><span class="logo-k">k</span><span class="logo-cp">C</span>olor<span class="logo-cp">P</span>icker</span><span class="logo-version">v0.0.6</span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="index.html">Demo</a></li>
+          <li><a href="docs.html" aria-current="page">Documentation</a></li>
+        </ul>
+      </nav>
+      <div class="theme-switch" role="group" aria-labelledby="theme-label">
+        <span id="theme-label" class="theme-switch-label">Theme</span>
+        <span class="theme-switch-buttons">
+          <button type="button" data-theme-set="light" aria-pressed="false">Light</button>
+          <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+          <button type="button" data-theme-set="auto" aria-pressed="false">Auto</button>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <div class="docs-layout">
+    <nav class="docs-nav" aria-label="Documentation sections">
+      <h2 class="docs-nav-title">On this page</h2>
+      <ul>
+        <li><a href="#start">Getting started</a></li>
+        <li><a href="#options">Options</a></li>
+        <li><a href="#input-formats">Color formats</a></li>
+        <li><a href="#palettes">Palettes</a></li>
+        <li><a href="#recent">Recent colors</a></li>
+        <li><a href="#restrictions">Restrictions</a></li>
+        <li><a href="#events">Events and the color object</a></li>
+        <li><a href="#methods">Methods</a></li>
+        <li><a href="#statics">Static helpers</a></li>
+        <li><a href="#theming">Theming</a></li>
+        <li><a href="#strings">Text and translation</a></li>
+        <li><a href="#a11y">Accessibility</a></li>
+        <li><a href="#csp">Content Security Policy</a></li>
+        <li><a href="#support">Browser support</a></li>
+        <li><a href="#credits">Licence and credits</a></li>
+        <li><a href="#changelog">Changelog</a></li>
+      </ul>
+    </nav>
+
+    <main id="main" class="docs-main">
+      <h1>Documentation</h1>
+      <p class="lede">kColorPicker is a zero-dependency color picker for text and color inputs. It is plain ES5 that runs as it is (minified copies are included), works under a strict Content Security Policy, and meets WCAG 2.2 AA.</p>
+
+      <!-- ===================================================== -->
+      <section id="start" aria-labelledby="start-h">
+        <h2 id="start-h">Getting started</h2>
+        <h3>Files</h3>
+        <table>
+          <caption class="kcp-sr-doc">Files in the release</caption>
+          <thead><tr><th scope="col">File</th><th scope="col">Needed?</th><th scope="col">What it is</th></tr></thead>
+          <tbody>
+            <tr><td><code>kColorPicker.min.js</code></td><td>Yes</td><td>The plugin, minified: about 70 KB, 24 KB gzipped (UMD: script tag, CommonJS or AMD).</td></tr>
+            <tr><td><code>kColorPicker.min.css</code></td><td>Yes</td><td>Styles and theme variables, minified: about 16 KB, 4 KB gzipped.</td></tr>
+            <tr><td><code>kColorPicker.palettes.min.js</code></td><td>Optional</td><td>Adds the <code>tailwind</code>, <code>material</code>, <code>openColor</code> and <code>pastel</code> templates (about 7 KB). Load it after the plugin.</td></tr>
+            <tr><td><code>kColorPicker.js</code>, <code>kColorPicker.css</code>, <code>kColorPicker.palettes.js</code></td><td>Source</td><td>The readable source of the three files above. They run as they are, so load them instead when you want to step through the code.</td></tr>
+            <tr><td><code>build.js</code>, <code>tests/</code></td><td>No</td><td>For working on kColorPicker itself: <code>npm run build</code> makes the minified files from the source, and <code>npm test</code> runs the test suite. Only needed if you change the source.</td></tr>
+          </tbody>
+        </table>
+        <p>Use a minified file with its minified partners, or a source file with its source partners. Under CommonJS, <code>kColorPicker.palettes.min.js</code> requires <code>kColorPicker.min.js</code>, and the source palettes file requires the source plugin.</p>
+
+        <h3>Quick start</h3>
+<pre tabindex="0"><code>&lt;link rel="stylesheet" href="kColorPicker.min.css"&gt;
+
+&lt;label for="brand"&gt;Brand color&lt;/label&gt;
+&lt;input id="brand" type="text" value="#3366cc"&gt;
+
+&lt;script src="kColorPicker.min.js"&gt;&lt;/script&gt;
+&lt;script src="kColorPicker.palettes.min.js"&gt;&lt;/script&gt; &lt;!-- optional --&gt;
+&lt;script src="app.js"&gt;&lt;/script&gt;</code></pre>
+<pre tabindex="0"><code>// app.js
+var picker = new kColorPicker('#brand', {
+  palette: 'tailwind',
+  onChange: function (color) { console.log(color.value); }
+});</code></pre>
+
+        <h3>What it attaches to</h3>
+        <ul>
+          <li><strong>A text input</strong>: a swatch button is added after the input and opens the picker in a popover. The input still accepts typing; valid values update the picker when the input changes. A value that can't be read, or that an enforced rule blocks, is not applied: the picker stays on the last chosen color.</li>
+          <li><strong>An <code>&lt;input type="color"&gt;</code></strong>: the native control is hidden and replaced by the swatch button. Its value stays a 6-digit hex (the native control cannot hold opacity, so <code>alpha</code> defaults to off here), so it keeps working in forms. Clicking its <code>&lt;label&gt;</code> moves focus to the button.</li>
+          <li><strong>Any other element</strong> (or any input with <code>inline: true</code>): the picker renders inside the page instead of a popover.</li>
+        </ul>
+<pre tabindex="0"><code>new kColorPicker(elementOrSelector, options);   // one picker
+kColorPicker.attach('.color-field', options);   // every match; returns an array</code></pre>
+        <p>Calling the constructor again on the same element returns the existing instance.</p>
+        <p>The popover is a native <code>&lt;dialog&gt;</code>, opened as a modal. The browser draws it in its top layer, so it appears above everything on the page with no <code>z-index</code> to manage, is never clipped by a container's <code>overflow</code>, and works when the input is itself inside a modal dialog. While it is open the rest of the page is inert: a click outside closes the popover and does nothing else.</p>
+        <p>Normally the popover sits in the page next to its input and scrolls with it, growing down the page when it is tall. When the input does not scroll with the page (it is in a modal dialog, or a fixed toolbar or drawer), the popover stays inside the window instead and scrolls inside itself, with the Done bar fixed to its bottom edge.</p>
+        <p>The picker follows its input. While the input is <code>disabled</code> or <code>readonly</code>, the swatch button is disabled and the picker can't be opened (an inline picker is dimmed and inert); this updates when your code changes either attribute. When the input's form is reset, the picker goes back to the input's reset value.</p>
+      </section>
+
+      <!-- ===================================================== -->
+      <section id="options" aria-labelledby="options-h">
+        <h2 id="options-h">Options</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Options table">
+        <table>
+          <caption class="kcp-sr-doc">All options with defaults</caption>
+          <thead><tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>value</code></td><td><code>null</code></td><td>Starting color in any <a href="#input-formats">supported format</a>. If not set, the input's value is used, then black (or no color, with <code>allowEmpty</code>).</td></tr>
+            <tr><td><code>allowEmpty</code></td><td><code>false</code></td><td>Let the value be empty, for an optional color. An empty input stays empty instead of being filled with black, the swatch button shows a slash for "no color", and the picker gains a Clear color button. Emptying the input or the value box also clears it. When empty, <code>getValue()</code> returns <code>''</code> and the <a href="#events">color object</a> has <code>empty: true</code>. Ignored on <code>&lt;input type="color"&gt;</code>, which always has a value.</td></tr>
+            <tr><td><code>format</code></td><td><code>'hex'</code></td><td>Output written to the input and <code>color.value</code>: <code>'hex'</code>, <code>'rgb'</code>, <code>'hsl'</code> or <code>'oklch'</code>.</td></tr>
+            <tr><td><code>alpha</code></td><td><code>true</code></td><td>Opacity strip and slider. Hex output only becomes 8-digit when opacity is below 100%. Defaults to <code>false</code> on <code>&lt;input type="color"&gt;</code>, which can't store opacity.</td></tr>
+            <tr><td><code>space</code></td><td><code>'hsv'</code></td><td>Layout of the color area: <code>'hsv'</code> (saturation × brightness) or <code>'oklch'</code> (chroma × perceptual lightness).</td></tr>
+            <tr><td><code>palette</code></td><td><code>'default'</code></td><td>Starting palette. See <a href="#palettes">Palettes</a>. Pass <code>[]</code> for none.</td></tr>
+            <tr><td><code>recent</code></td><td><code>true</code></td><td>Show a list of recently picked colors.</td></tr>
+            <tr><td><code>recentLimit</code></td><td><code>11</code></td><td>How many recent colors to keep. Recent colors stay on one row; 11 fill it at the default width, and any extra scroll sideways.</td></tr>
+            <tr><td><code>storageKey</code></td><td><code>'kcp-recent'</code></td><td>Storage key for recent colors. Pickers that share a key share a list.</td></tr>
+            <tr><td><code>getRecent</code></td><td><code>null</code></td><td>Function returning an array of colors, used instead of browser storage (for example, a list saved per user on your server).</td></tr>
+            <tr><td><code>onRecentChange</code></td><td><code>null</code></td><td><code>function (list)</code>, called with the new list whenever it changes.</td></tr>
+            <tr><td><code>restrict</code></td><td><code>null</code></td><td>Rules for which colors are allowed. See <a href="#restrictions">Restrictions</a>.</td></tr>
+            <tr><td><code>inline</code></td><td><code>false</code></td><td>Render inside the page instead of a popover. Always on for non-input elements.</td></tr>
+            <tr><td><code>theme</code></td><td><code>'auto'</code></td><td><code>'auto'</code> follows <code>[data-theme]</code> on the page, then the OS setting. <code>'light'</code> or <code>'dark'</code> forces one.</td></tr>
+            <tr><td><code>className</code></td><td><code>''</code></td><td>Extra class names on the panel and the swatch button, for theming one instance.</td></tr>
+            <tr><td><code>paletteOpen</code></td><td><code>false</code></td><td>Start with the palette section expanded. When open, it shows every color with no scroll bar; the popover grows to fit, and its Done bar stays pinned to the bottom of the screen until you reach it. It is always open when <code>paletteOnly</code> is enforced, because it is then the only way to pick. The user's choice is remembered while the page is open.</td></tr>
+            <tr><td><code>sliders</code></td><td><code>'auto'</code></td><td>Which channels the fine-tune sliders start on: <code>'rgb'</code>, <code>'hsl'</code> or <code>'oklch'</code>. <code>'auto'</code> uses OKLCH with the OKLCH area, otherwise HSL. Users can switch.</td></tr>
+            <tr><td><code>slidersOpen</code></td><td><code>false</code></td><td>Start with the fine-tune section expanded.</td></tr>
+            <tr><td><code>steps</code></td><td><code>true</code></td><td>Show the Lighter, Darker, Muted and Vivid buttons.</td></tr>
+            <tr><td><code>generate</code></td><td><code>true</code></td><td>Show the Generate scale button.</td></tr>
+            <tr><td><code>generateSteps</code></td><td><code>9</code></td><td>Number of colors in a generated scale (3 to 15).</td></tr>
+            <tr><td><code>eyedropper</code></td><td><code>true</code></td><td>Show Pick from screen where the browser supports the EyeDropper API.</td></tr>
+            <tr><td><code>names</code></td><td><code>true</code></td><td>Color-name suggestions in the value box, and the nearest color name shown beside the "Color value" label (for example "≈ royalblue").</td></tr>
+            <tr><td><code>label</code></td><td><code>null</code></td><td>Accessible name for the picker. Defaults to the input's label.</td></tr>
+            <tr><td><code>position</code></td><td><code>'auto'</code></td><td>Popover placement: <code>'auto'</code>, <code>'bottom'</code> or <code>'top'</code>.</td></tr>
+            <tr><td><code>strings</code></td><td><code>null</code></td><td>Override any interface text. See <a href="#strings">Text and translation</a>.</td></tr>
+            <tr><td><code>onInput</code></td><td><code>null</code></td><td><code>function (color, picker)</code>, called continuously as the color changes.</td></tr>
+            <tr><td><code>onChange</code></td><td><code>null</code></td><td><code>function (color, picker)</code>, called when a color is committed.</td></tr>
+            <tr><td><code>onOpen</code>, <code>onClose</code></td><td><code>null</code></td><td><code>function (picker)</code>, popover opened or closed.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Defaults can be changed globally through <code>kColorPicker.defaults</code>.</p>
+      </section>
+
+      <!-- ===================================================== -->
+      <section id="input-formats" aria-labelledby="input-formats-h">
+        <h2 id="input-formats-h">Color formats</h2>
+        <p>Anything below can be typed into the input or the value box, passed as <code>value</code>, or used in palettes and rules:</p>
+        <ul>
+          <li>Hex with or without <code>#</code>: <code>#36c</code>, <code>#3366cc</code>, <code>#3366cc80</code>, <code>3366cc</code></li>
+          <li>RGB: <code>rgb(51, 102, 204)</code>, <code>rgb(51 102 204 / 50%)</code>, <code>rgba(51, 102, 204, 0.5)</code>, or just <code>51, 102, 204</code></li>
+          <li>HSL: <code>hsl(220, 60%, 50%)</code>, <code>hsl(220deg 60% 50% / 0.5)</code>. The percent signs are optional, as in CSS: <code>hsl(220 60 50)</code> is the same color.</li>
+          <li>OKLCH: <code>oklch(53% 0.17 262)</code>, <code>oklch(0.53 0.17 262 / 0.5)</code>. Colors outside the sRGB gamut have their chroma reduced until they fit.</li>
+          <li>The 148 CSS color names, ignoring case and spaces (<code>Cornflower Blue</code> works), plus <code>transparent</code></li>
+          <li>Names you give palette colors (<code>brand navy</code>)</li>
+        </ul>
+        <p>Unreadable values are rejected with a message that gives example formats.</p>
+      </section>
+
+      <!-- ===================================================== -->
+      <section id="palettes" aria-labelledby="palettes-h">
+        <h2 id="palettes-h">Palettes</h2>
+        <h3>Templates</h3>
+        <table>
+          <caption class="kcp-sr-doc">Palette templates</caption>
+          <thead><tr><th scope="col">Name</th><th scope="col">Where</th><th scope="col">Contents</th></tr></thead>
+          <tbody>
+            <tr><td><code>default</code></td><td>Core</td><td>11 hues in light, bright and deep rows, at even OKLCH steps, plus 11 neutrals.</td></tr>
+            <tr><td><code>grayscale</code></td><td>Core</td><td>Black to white in 10% steps.</td></tr>
+            <tr><td><code>cssNamed</code></td><td>Core</td><td>All CSS named colors, grouped by hue family.</td></tr>
+            <tr><td><code>tailwind</code></td><td>Palettes file</td><td>Tailwind CSS v3: 22 hues, shades 50–950.</td></tr>
+            <tr><td><code>material</code></td><td>Palettes file</td><td>Material Design: 19 hues, 50–900, plus A100–A700 accents.</td></tr>
+            <tr><td><code>openColor</code></td><td>Palettes file</td><td>Open Color: 13 hues, shades 0–9.</td></tr>
+            <tr><td><code>pastel</code></td><td>Palettes file</td><td>Soft, pastel, muted and dusty rows of 11 hues.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Building your own</h3>
+        <p>A palette is any mix of template names, colors, groups and generated scales. Loose colors next to each other form one unlabeled group.</p>
+<pre tabindex="0"><code>palette: [
+  // a labeled group; names are announced and can be typed
+  { group: 'Brand', colors: [
+    { value: '#0b3d91', name: 'Brand navy' },
+    { value: '#e4572e', name: 'Brand flame' },
+    '#f3a712'                                  // plain colors work too
+  ] },
+
+  // a tints-and-shades scale generated from one color
+  { base: '#0b3d91', steps: 9, group: 'Navy scale', name: 'Navy' },
+
+  // templates by name
+  'grayscale',
+
+  // loose colors
+  '#ff6b6b', 'rgb(0 128 128)'
+]</code></pre>
+        <p>Generated scales run from very light to very dark in OKLCH, keep the hue, ease off the chroma toward the ends, and always include the base color exactly.</p>
+
+        <h3>Generate scale in the picker</h3>
+        <p>The <strong>Generate scale</strong> button builds the same kind of scale from the color currently picked and shows it as its own list, headed "Generated from …". The × button beside the heading removes it.</p>
+
+        <h3>Registering a template</h3>
+<pre tabindex="0"><code>kColorPicker.registerPalette('company', [
+  { group: 'Primary', colors: ['#003b71', '#0067b1', '#57a0d3'] },
+  { group: 'Support', colors: ['#f2a900', '#6d6e71'] }
+]);
+new kColorPicker('#c', { palette: 'company' });</code></pre>
+      </section>
+
+      <!-- ===================================================== -->
+      <section id="recent" aria-labelledby="recent-h">
+        <h2 id="recent-h">Recent colors</h2>
+        <p>Every committed color goes to the front of the recent list (no duplicates, up to <code>recentLimit</code>). The list is saved in <code>localStorage</code> under <code>storageKey</code>, with <code>sessionStorage</code> as a fallback for pages opened from <code>file://</code>. Pickers with the same key share a list, and it is reloaded each time a popover opens.</p>
+        <p>To keep the list somewhere else:</p>
+<pre tabindex="0"><code>new kColorPicker('#c', {
+  getRecent: function () { return window.userPrefs.recentColors || []; },
+  onRecentChange: function (list) { saveToServer({ recentColors: list }); }
+});</code></pre>
+      </section>
+
+      <!-- ===================================================== -->
+      <section id="restrictions" aria-labelledby="restrictions-h">
+        <h2 id="restrictions-h">Restrictions</h2>
+        <p>Rules decide which colors are allowed. By default a failing rule only <strong>warns</strong>; set <code>enforce</code> to block it.</p>
+<pre tabindex="0"><code>restrict: {
+  contrast: [
+    { against: '#ffffff', wcag: 'AA', enforce: true },  // enforced
+    { against: '#111111', wcag: 'AA-large' },            // warns
+    { against: '#f4f4f5' }                                // just shows the ratio
+  ],
+  hue: [180, 260],               // HSL hue in degrees; [330, 30] wraps through red
+  lightness: [0.2, 0.8],         // OKLCH lightness, 0–1 (0–100 also accepted)
+  saturation: { min: 0.3, enforce: false },   // HSL saturation, 0–1
+  paletteOnly: false,
+  validate: function (color) { return true; /* or false, or a reason string */ },
+  enforce: false                 // default for rules that don't set their own
+}</code></pre>
+
+        <h3>Rules</h3>
+        <table>
+          <caption class="kcp-sr-doc">Restriction rules</caption>
+          <thead><tr><th scope="col">Rule</th><th scope="col">Value</th><th scope="col">Notes</th></tr></thead>
+          <tbody>
+            <tr><td><code>contrast</code></td><td>Object or array of <code>{ against, wcag, label, enforce }</code></td><td><code>wcag</code> is <code>'AA'</code> (4.5:1), <code>'AAA'</code> (7:1), <code>'AA-large'</code> (3:1), <code>'AAA-large'</code> (4.5:1), <code>'AA-ui'</code> (3:1, for non-text) or a number. Leave it out to show the ratio without a rule. <code>label</code> replaces the hex in messages. Translucent colors are blended over <code>against</code> before measuring. Ratios are truncated, never rounded up.</td></tr>
+            <tr><td><code>hue</code></td><td><code>[min, max]</code></td><td>Degrees. Neutral grays have no hue, so they fail a hue rule.</td></tr>
+            <tr><td><code>lightness</code></td><td><code>[min, max]</code></td><td>OKLCH lightness, which matches how light a color looks.</td></tr>
+            <tr><td><code>saturation</code></td><td><code>[min, max]</code></td><td>HSL saturation.</td></tr>
+            <tr><td><code>paletteOnly</code></td><td><code>true</code> or <code>{ enforce }</code></td><td>Color must match a palette color exactly. When enforced, the color area, adjust buttons and fine-tune sliders are hidden.</td></tr>
+            <tr><td><code>validate</code></td><td>Function, or <code>{ fn, enforce }</code></td><td>Gets a color object (<code>r g b a hex hex8 rgb hsl oklch value</code>). Return <code>true</code> or nothing to allow; <code>false</code> or a string reason to reject.</td></tr>
+          </tbody>
+        </table>
+        <p>The range rules also accept <code>{ min, max, enforce }</code> or <code>{ range: [min, max], enforce }</code>.</p>
+
+        <h3>What users see</h3>
+        <table>
+          <caption class="kcp-sr-doc">Warn versus enforce behaviour</caption>
+          <thead><tr><th scope="col"><span class="kcp-sr-doc">Part of the picker</span></th><th scope="col">Warning (default)</th><th scope="col">Enforced</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Color area and strips</th><td>Failing areas lightly hatched</td><td>Heavily hatched; dragging and arrow keys stop at the edge of the allowed area</td></tr>
+            <tr><th scope="row">Swatches</th><td>Corner flag; name says "has a warning"</td><td>Struck through and not selectable; name says "not allowed"</td></tr>
+            <tr><th scope="row">Typed values</th><td>Accepted, with a warning</td><td>Rejected with the reason and a "Use nearest allowed" button</td></tr>
+            <tr><th scope="row">Adjust buttons</th><td>Always available</td><td>Marked unavailable, and they explain why when pressed</td></tr>
+            <tr><th scope="row">Status area</th><td colspan="2">Contrast ratios with Pass or Fail, each failing rule in words, and "Use nearest allowed"</td></tr>
+          </tbody>
+        </table>
+        <p><code>setValue()</code> from your own code is not blocked; use <code>check()</code> or <code>nearestAllowed()</code> if you need to validate first.</p>
+      </section>
+
+      <!-- ===================================================== -->
+      <section id="events" aria-labelledby="events-h">
+        <h2 id="events-h">Events and the color object</h2>
+        <ul>
+          <li><code>onInput(color, picker)</code>: while dragging, on each arrow key and on every other change.</li>
+          <li><code>onChange(color, picker)</code>: when a choice is committed (pointer released, swatch chosen, value entered, a short pause after keyboard changes, or the popover closed). Only fires if the color actually changed.</li>
+          <li>The attached input fires native <code>input</code> and <code>change</code> events in step with these, so form libraries see changes.</li>
+        </ul>
+        <h3>The color object</h3>
+        <table>
+          <caption class="kcp-sr-doc">Fields of the color object</caption>
+          <thead><tr><th scope="col">Field</th><th scope="col">Example</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>value</code></td><td><code>'#3366cc'</code></td><td>In the configured <code>format</code></td></tr>
+            <tr><td><code>empty</code></td><td><code>false</code></td><td><code>true</code> when there is no color (<code>allowEmpty</code>). Then <code>value</code> is <code>''</code>, the color fields below are <code>null</code>, and no rule fails.</td></tr>
+            <tr><td><code>hex</code>, <code>hex8</code></td><td><code>'#3366cc'</code>, <code>'#3366ccff'</code></td><td>Always 6 and 8 digits</td></tr>
+            <tr><td><code>rgb</code>, <code>hsl</code>, <code>oklch</code></td><td><code>'rgb(51, 102, 204)'</code></td><td>CSS strings</td></tr>
+            <tr><td><code>r</code>, <code>g</code>, <code>b</code>, <code>a</code></td><td><code>51, 102, 204, 1</code></td><td>Channels 0–255, opacity 0–1</td></tr>
+            <tr><td><code>name</code>, <code>exactName</code></td><td><code>'royalblue'</code>, <code>false</code></td><td>Nearest named color, and whether it is an exact match</td></tr>
+            <tr><td><code>valid</code></td><td><code>true</code></td><td>No enforced rule fails</td></tr>
+            <tr><td><code>passes</code></td><td><code>false</code></td><td>No rule fails at all, warnings included</td></tr>
+            <tr><td><code>warnings</code></td><td><code>['hue 30° is outside …']</code></td><td>Messages for every failing rule</td></tr>
+            <tr><td><code>contrast</code></td><td><code>[{ against, ratio, required, level, pass, enforced }]</code></td><td>One entry per contrast rule</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ===================================================== -->
+      <section id="methods" aria-labelledby="methods-h">
+        <h2 id="methods-h">Methods</h2>
+        <dl class="api">
+          <dt><code>open()</code> / <code>close(restoreFocus)</code></dt>
+          <dd>Open or close the popover (inline pickers ignore these). <code>close(true)</code> returns focus to the swatch button.</dd>
+          <dt><code>getValue()</code></dt>
+          <dd>Current color in the configured format, or <code>''</code> when there is no color.</dd>
+          <dt><code>getColor()</code></dt>
+          <dd>The full <a href="#events">color object</a>.</dd>
+          <dt><code>setValue(value, { emit })</code></dt>
+          <dd>Set the color. Events only fire with <code>{ emit: true }</code>. With <code>allowEmpty</code>, <code>''</code> or <code>null</code> sets no color.</dd>
+          <dt><code>clear({ emit })</code></dt>
+          <dd>Set no color. Needs <code>allowEmpty</code>.</dd>
+          <dt><code>setPalette(palette)</code></dt>
+          <dd>Replace the palette.</dd>
+          <dt><code>setRestrictions(restrict)</code></dt>
+          <dd>Replace the rules (<code>null</code> removes them).</dd>
+          <dt><code>check(value)</code></dt>
+          <dd>Check a color (or the current one) against the rules: <code>{ ok, pass, failures, contrasts }</code>.</dd>
+          <dt><code>nearestAllowed(value, all)</code></dt>
+          <dd>Closest color that passes. With <code>all</code> (default <code>true</code>) every rule must pass, warnings included; with <code>false</code> only enforced rules.</dd>
+          <dt><code>destroy()</code></dt>
+          <dd>Remove the picker and its listeners, and restore a native color input.</dd>
+        </dl>
+        <p>Properties: <code>el</code> (the attached element), <code>isOpen</code>, <code>opts</code>.</p>
+      </section>
+
+      <!-- ===================================================== -->
+      <section id="statics" aria-labelledby="statics-h">
+        <h2 id="statics-h">Static helpers</h2>
+<pre tabindex="0"><code>kColorPicker.version                     // '0.0.6'
+kColorPicker.attach(selector, options)   // array of pickers
+kColorPicker.parse('tomato')             // { r: 255, g: 99, b: 71, a: 1 } or null
+kColorPicker.format('tomato', 'oklch')   // 'oklch(69.62% 0.1955 32.32)'
+kColorPicker.contrast('#777', '#fff')    // 4.47
+kColorPicker.generateScale('#3366cc', 9) // ['#f0f5ff', …, '#00134a']
+kColorPicker.nearestName('#6495ee')      // 'cornflowerblue'
+kColorPicker.registerPalette(name, def)
+kColorPicker.palettes                    // registered templates
+kColorPicker.defaults                    // default options
+kColorPicker.strings                     // default interface text
+kColorPicker.convert                     // rgbToHsv, hsvToRgb, rgbToHsl, hslToRgb,
+                                         // rgbToOklch, oklchToRgb, maxChroma</code></pre>
+      </section>
+
+      <!-- ===================================================== -->
+      <section id="theming" aria-labelledby="theming-h">
+        <h2 id="theming-h">Theming</h2>
+        <p>Both the panel and the swatch button carry the class <code>kcp-themed</code>; set any of these variables on it, or on your own class added with <code>className</code>. If you change colors, check that text still reaches 4.5:1 and borders and focus rings reach 3:1.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="CSS variables table">
+        <table>
+          <caption class="kcp-sr-doc">CSS custom properties</caption>
+          <thead><tr><th scope="col">Variable</th><th scope="col">Light default</th><th scope="col">Used for</th></tr></thead>
+          <tbody>
+            <tr><td><code>--kcp-font</code>, <code>--kcp-font-size</code></td><td><code>inherit</code>, <code>0.875rem</code></td><td>Text</td></tr>
+            <tr><td><code>--kcp-width</code></td><td><code>332px</code></td><td>Panel width (never wider than the screen)</td></tr>
+            <tr><td><code>--kcp-radius</code>, <code>--kcp-radius-sm</code></td><td><code>8px</code>, <code>5px</code></td><td>Corners</td></tr>
+            <tr><td><code>--kcp-swatch</code>, <code>--kcp-gap</code></td><td><code>24px</code>, <code>4px</code></td><td>Swatch size and spacing (keep swatches at least 24px)</td></tr>
+            <tr><td><code>--kcp-area-height</code>, <code>--kcp-strip-height</code></td><td><code>150px</code>, <code>24px</code></td><td>Color area and strips</td></tr>
+            <tr><td><code>--kcp-shadow</code></td><td></td><td>Popover shadow</td></tr>
+            <tr><td><code>--kcp-bg</code>, <code>--kcp-fg</code>, <code>--kcp-muted</code></td><td><code>#fff</code>, <code>#1b1f24</code>, <code>#535a63</code></td><td>Background, text, secondary text</td></tr>
+            <tr><td><code>--kcp-border</code>, <code>--kcp-divider</code></td><td><code>#737a84</code>, <code>#d5d9df</code></td><td>Control borders (3:1), decorative dividers</td></tr>
+            <tr><td><code>--kcp-surface</code>, <code>--kcp-surface-hover</code></td><td><code>#f2f4f6</code>, <code>#e3e7eb</code></td><td>Buttons</td></tr>
+            <tr><td><code>--kcp-focus</code>, <code>--kcp-link</code></td><td><code>#1857c4</code>, <code>#1452b8</code></td><td>Focus rings, link buttons</td></tr>
+            <tr><td><code>--kcp-warn-*</code>, <code>--kcp-err-*</code>, <code>--kcp-ok-*</code></td><td></td><td><code>-fg</code>, <code>-bg</code> and <code>-border</code> for warnings, errors and passes</td></tr>
+            <tr><td><code>--kcp-checker-a</code>, <code>--kcp-checker-b</code></td><td><code>#c9cdd2</code>, <code>#fff</code></td><td>Checkerboard behind translucent colors</td></tr>
+          </tbody>
+        </table>
+        </div>
+<pre tabindex="0"><code>/* one instance, via className: 'my-picker' */
+.kcp-themed.my-picker {
+  --kcp-radius: 16px;
+  --kcp-swatch: 30px;
+  --kcp-width: 340px;
+}</code></pre>
+        <h3>Dark mode</h3>
+        <p>With <code>theme: 'auto'</code>, the picker turns dark when the page has <code>data-theme="dark"</code> on an ancestor, or when the OS prefers dark and the page hasn't set <code>data-theme="light"</code>. <code>theme: 'dark'</code> or <code>'light'</code> forces it.</p>
+      </section>
+
+      <!-- ===================================================== -->
+      <section id="strings" aria-labelledby="strings-h">
+        <h2 id="strings-h">Text and translation</h2>
+        <p>Every piece of visible and announced text can be replaced with <code>strings</code>. Placeholders in braces are filled in for you. See <code>kColorPicker.strings</code> for the full list.</p>
+<pre tabindex="0"><code>new kColorPicker('#c', {
+  strings: {
+    value: 'Couleur',
+    palette: 'Palette',
+    recent: 'Récentes',
+    lighter: 'Plus clair',
+    darker: 'Plus foncé',
+    done: 'Terminé',
+    selected: '{color} sélectionnée.'
+  }
+});</code></pre>
+      </section>
+
+      <!-- ===================================================== -->
+      <section id="a11y" aria-labelledby="a11y-h">
+        <h2 id="a11y-h">Accessibility</h2>
+        <p>The picker targets WCAG 2.2 AA in both themes.</p>
+        <ul>
+          <li><strong>Names and roles.</strong> The popover is a labeled modal dialog (a native <code>&lt;dialog&gt;</code>), so assistive technology stays inside it while it is open; the swatch button says whether it is open and announces the current color. Swatch lists are listboxes, and every swatch is named (for example "Blue 500, #3b82f6", read inside its "Blue" group). The value box follows the ARIA combobox pattern. The color area is a 2D slider that announces both values; hue and opacity are sliders.</li>
+          <li><strong>Never color alone.</strong> Selected swatches get a ring and a center dot. Blocked swatches are struck through, warnings get a corner flag, and both are also said in words. Contrast results read "Pass" or "Fail".</li>
+          <li><strong>Announcements.</strong> A polite live region confirms picks, warnings, generated scales and rejected values. While dragging or using arrow keys, it only speaks when the warning state changes.</li>
+          <li><strong>Contrast.</strong> Text is at least 4.5:1; borders, focus rings and indicators are at least 3:1. Thumbs and swatch outlines are black-and-white so they show on any color.</li>
+          <li><strong>Pointer.</strong> A single click or tap sets a position, so dragging is never required. All targets are at least 24×24 px. Touch and pen work through pointer events.</li>
+          <li><strong>Display settings.</strong> Respects reduced motion and Windows High Contrast (forced colors), works at 200% zoom and on a 320 px wide screen, and allows text-spacing overrides.</li>
+        </ul>
+
+        <h3>Keyboard</h3>
+        <table>
+          <caption class="kcp-sr-doc">Keyboard controls</caption>
+          <thead><tr><th scope="col">Where</th><th scope="col">Keys</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Swatch button</th><td><kbd>Enter</kbd> or <kbd>Space</kbd> opens. Focus moves to the value box. When the picker is opened by touch or pen, focus goes to the dialog itself instead, so the on-screen keyboard stays down until you tap the value box.</td></tr>
+            <tr><th scope="row">Anywhere in the popover</th><td><kbd>Esc</kbd> closes and returns focus to the button. <kbd>Tab</kbd> out of the popover closes it. Clicking outside it, or the Done button (which stays on screen in tall popovers), also closes it. All of these keep the chosen color.</td></tr>
+            <tr><th scope="row">Value box</th><td>Type a value and press <kbd>Enter</kbd>. <kbd>↓</kbd> / <kbd>↑</kbd> move through name suggestions; <kbd>Enter</kbd> picks one; <kbd>Esc</kbd> closes the suggestions.</td></tr>
+            <tr><th scope="row">Swatch lists</th><td>Open the Palette heading with <kbd>Enter</kbd> or <kbd>Space</kbd>. One <kbd>Tab</kbd> stop per list. <kbd>←</kbd> <kbd>→</kbd> previous or next, <kbd>↑</kbd> <kbd>↓</kbd> row above or below, <kbd>Home</kbd> <kbd>End</kbd>, <kbd>Enter</kbd> or <kbd>Space</kbd> picks.</td></tr>
+            <tr><th scope="row">Color area</th><td><kbd>←</kbd> <kbd>→</kbd> saturation or chroma, <kbd>↑</kbd> <kbd>↓</kbd> brightness or lightness, hold <kbd>Shift</kbd> for steps of 10. <kbd>Page Up</kbd> / <kbd>Page Down</kbd>, <kbd>Home</kbd> / <kbd>End</kbd>.</td></tr>
+            <tr><th scope="row">Hue and opacity strips</th><td>Arrow keys (<kbd>Shift</kbd> for bigger steps), <kbd>Page Up</kbd> / <kbd>Page Down</kbd>, <kbd>Home</kbd> / <kbd>End</kbd>.</td></tr>
+            <tr><th scope="row">Fine-tune</th><td>Standard sliders and number fields.</td></tr>
+          </tbody>
+        </table>
+        <p class="note"><strong>Testing note:</strong> v0.0.6 was checked with axe-core and keyboard-only use, in Chromium, Firefox and WebKit. Please test with real screen readers (NVDA, JAWS, VoiceOver) before relying on it in production.</p>
+      </section>
+
+      <!-- ===================================================== -->
+      <section id="csp" aria-labelledby="csp-h">
+        <h2 id="csp-h">Content Security Policy</h2>
+        <p>The plugin uses no inline scripts, no inline <code>style</code> attributes, no <code>eval</code> and no injected <code>&lt;style&gt;</code> elements. Dynamic colors and positions are set through the CSSOM (<code>element.style</code>), which CSP allows. It runs under:</p>
+<pre tabindex="0"><code>Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'</code></pre>
+      </section>
+
+      <!-- ===================================================== -->
+      <section id="support" aria-labelledby="support-h">
+        <h2 id="support-h">Browser support</h2>
+        <p>Current Firefox, Chrome, Edge and Safari, on desktop and mobile. The popover needs the <code>&lt;dialog&gt;</code> element (Chrome and Edge 37, Firefox 98, Safari 15.4). The code is ES5 syntax, in both the source and the minified files. <strong>Pick from screen</strong> uses the EyeDropper API, which only Chromium-based browsers have, so the button only appears there.</p>
+      </section>
+
+      <!-- ===================================================== -->
+      <section id="credits" aria-labelledby="credits-h">
+        <h2 id="credits-h">Licence and credits</h2>
+        <p>kColorPicker is released under the <a href="https://github.com/KAStrack/kColorPicker/blob/main/LICENSE">MIT License</a>, © 2026 KAStrack. The palettes below keep their own licences; their full texts are in <a href="https://github.com/KAStrack/kColorPicker/blob/main/THIRD-PARTY-NOTICES.md">THIRD-PARTY-NOTICES.md</a>.</p>
+        <ul>
+          <li>Tailwind CSS v3 color palette, © Tailwind Labs, Inc., MIT License.</li>
+          <li>Material Design color palette, © Google LLC, Apache License 2.0.</li>
+          <li>Open Color, © Heeyeun Jeong, MIT License.</li>
+          <li>The OKLab and OKLCH color spaces, by Björn Ottosson.</li>
+          <li>The <code>default</code> and <code>pastel</code> palettes are generated for kColorPicker.</li>
+        </ul>
+      </section>
+
+      <!-- ===================================================== -->
+      <section id="changelog" aria-labelledby="changelog-h">
+        <h2 id="changelog-h">Changelog</h2>
+        <h3>0.0.6</h3>
+        <ul>
+          <li>First public release on <a href="https://github.com/KAStrack/kColorPicker">GitHub</a>, under the MIT License, © 2026 KAStrack. The palette licences are in THIRD-PARTY-NOTICES.md.</li>
+          <li>The build also copies the minified files into <code>docs/lib/</code>, so the demo and documentation can be published from the <code>docs</code> folder alone (GitHub Pages).</li>
+          <li>A test suite for contributors: <code>npm test</code> runs it in Chromium, Firefox and WebKit.</li>
+        </ul>
+        <h3>0.0.5</h3>
+        <ul>
+          <li>New <code>allowEmpty</code> option for optional colors: an empty input stays empty, there is a Clear color button and a <code>clear()</code> method, and the color object has an <code>empty</code> field.</li>
+          <li>The popover is now a native modal <code>&lt;dialog&gt;</code> in the browser's top layer. It works when the input is inside a modal dialog (before, it opened behind it and could not be used), it is never clipped or covered, and the <code>--kcp-z</code> variable is gone because no <code>z-index</code> is needed. <strong>Behavior change:</strong> the page behind is inert while the popover is open, so a click outside only closes it; it no longer also presses what was under the pointer.</li>
+          <li>Opening the picker by touch or pen no longer focuses the value box, so the on-screen keyboard doesn't cover the picker.</li>
+          <li>When the input is in a modal dialog or another fixed box, the popover stays inside the window and scrolls inside itself, so every control can be reached.</li>
+          <li>Fixed: Lighter did nothing on black, because one 5% step there is less than one color level. It now steps until the color changes.</li>
+          <li>Fixed: an input flagged as invalid after an unreadable typed value stayed flagged once a color was chosen in the picker.</li>
+          <li><strong>Behavior change:</strong> <code>hsl()</code> numbers without a percent sign are read as CSS reads them. <code>hsl(120 1 50)</code> is now 1% saturation; before, values from 0 to 1 were treated as fractions (100%).</li>
+        </ul>
+        <h3>0.0.4</h3>
+        <ul>
+          <li>Minified files for production: <code>kColorPicker.min.js</code>, <code>kColorPicker.min.css</code> and <code>kColorPicker.palettes.min.js</code>, made from the source by <code>node build.js</code>. The demo page now runs on them.</li>
+          <li>Fixed: an inline picker built inside a hidden element (a closed tab or dialog) showed a flat, blank color area once it was revealed. The area now redraws whenever its size changes.</li>
+          <li>Fixed: on a 320 px wide screen, an inline picker inside a padded container was wider than its container and made the page scroll sideways. Inline pickers are now limited to their container's width.</li>
+          <li>Fixed: moving the Opacity slider under Fine-tune could shift the color itself by one step in HSL or OKLCH mode. A slider now changes only its own channel.</li>
+          <li>Fixed: a number typed out of range under Fine-tune (999 for red) stayed on screen although 255 was applied. The field now shows the applied value.</li>
+          <li>A <code>disabled</code> or <code>readonly</code> input can no longer be changed through its picker, and the swatch button follows the input when that state changes.</li>
+          <li>The picker follows a form reset.</li>
+          <li>Typing in the attached input: a rejected value now leaves the last chosen color in place, instead of a half-typed one such as <code>#336</code> on the way to <code>#3366cz</code>. A color typed another way (<code>red</code> for <code>#ff0000</code>) is rewritten in the output format.</li>
+          <li>Fixed: <kbd>Tab</kbd> out of the popover lost focus when the next control couldn't take it (hidden, or in a disabled fieldset). It now moves on to the next one that can.</li>
+          <li>Fixed: when a palette repeats a color (Tailwind's Zinc 50 and Neutral 50), the swatch you picked is the one marked as selected.</li>
+          <li>Fixed: with <code>alpha: false</code>, the Recent list could show the same color twice when another picker had saved it at two opacities.</li>
+          <li><code>oklch</code> output always reads back to exactly the same color (a few very saturated colors get an extra digit), and <code>oklch(none …)</code> is accepted.</li>
+          <li>The first drag or arrow-key change is no longer announced as "selected"; continuous controls only speak when the warning state changes, as documented.</li>
+        </ul>
+        <h3>0.0.3</h3>
+        <ul>
+          <li>An open palette expands fully, with no scroll bar that could wrap rows. The popover grows down the page when needed.</li>
+          <li>The Done bar sticks to the bottom of the screen when the popover is taller than the window.</li>
+          <li>Popovers open above the field only when they fit there. After opening they keep their side and top edge and grow downward, so a control you just clicked (such as the Palette heading) never jumps away from the pointer.</li>
+          <li><code>alpha</code> now defaults to <code>true</code>, except on <code>&lt;input type="color"&gt;</code>.</li>
+        </ul>
+        <h3>0.0.2</h3>
+        <ul>
+          <li>The nearest color name moved onto the "Color value" label row, so it takes no extra height.</li>
+          <li>The palette is collapsible and starts collapsed (<code>paletteOpen</code> option). It stays open when <code>paletteOnly</code> is enforced.</li>
+          <li>The generated list's heading stays on one line, with an × button to remove the list.</li>
+          <li>Recent colors fit on one row; the default <code>recentLimit</code> is now 11.</li>
+        </ul>
+        <h3>0.0.1 — first release</h3>
+        <ul>
+          <li>Text and native color inputs, popover or inline.</li>
+          <li>Hex, RGB, HSL, OKLCH and named color input, with name suggestions.</li>
+          <li>Palettes: templates, custom named groups, generated scales; recent colors.</li>
+          <li>HSV or OKLCH color area, hue and opacity strips, fine-tune sliders, step buttons, eyedropper.</li>
+          <li>Restrictions: WCAG contrast, hue, lightness, saturation, palette only, custom rules; warn or enforce per rule.</li>
+          <li>WCAG 2.2 AA, strict CSP, light, dark and auto themes.</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p>kColorPicker v0.0.6 · © 2026 KAStrack · MIT License · <a href="index.html">Demo</a> · <a href="https://github.com/KAStrack/kColorPicker">GitHub</a></p>
+    </div>
+  </footer>
+</body>
+</html>
